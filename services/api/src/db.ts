@@ -1,12 +1,19 @@
 import { Pool } from "pg";
+import { pino } from "pino";
+
+const logger = pino({ name: "db" });
 
 export function createDbPool(databaseUrl: string): Pool {
-	return new Pool({
+	const pool = new Pool({
 		connectionString: databaseUrl,
 		max: 10,
 		idleTimeoutMillis: 30_000,
 		connectionTimeoutMillis: 5_000,
 	});
+	pool.on("error", (err) => {
+		logger.error({ err }, "idle PostgreSQL client error");
+	});
+	return pool;
 }
 
 export async function checkDbReady(
