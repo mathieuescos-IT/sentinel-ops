@@ -32,14 +32,16 @@ jobs:
       - uses: jdx/mise-action@v2
       - name: OpenTofu format check
         run: tofu fmt -check -recursive infra/tofu
-      - name: OpenTofu validate
-        run: |
-          tofu -chdir=infra/tofu/envs/dev init -backend=false
-          tofu -chdir=infra/tofu/envs/dev validate
       - name: Setup TFLint
         uses: terraform-linters/setup-tflint@v4
-      - name: Run TFLint
-        run: tflint --chdir=infra/tofu/envs/dev
+      - name: Validate & lint all OpenTofu stacks
+        run: |
+          for dir in infra/tofu/bootstrap infra/tofu/envs/dev; do
+            echo "==> Validating $dir"
+            tofu -chdir="$dir" init -backend=false
+            tofu -chdir="$dir" validate
+            tflint --chdir="$dir"
+          done
       - name: Trivy IaC scan
         run: |
           docker run --rm -v "${{ github.workspace }}:/work:ro" \

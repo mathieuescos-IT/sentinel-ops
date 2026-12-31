@@ -1,6 +1,7 @@
 .PHONY: up down db-reset db-psql install lint fmt typecheck test infra-check security check
 
 COMPOSE := docker compose -f infra/docker/compose.local.yml
+TOFU_STACKS := infra/tofu/bootstrap infra/tofu/envs/dev
 
 up:
 	$(COMPOSE) up -d
@@ -32,9 +33,7 @@ test:
 
 infra-check:
 	tofu fmt -check -recursive infra/tofu
-	tofu -chdir=infra/tofu/envs/dev init -backend=false
-	tofu -chdir=infra/tofu/envs/dev validate
-	tflint --chdir=infra/tofu/envs/dev
+	@for dir in $(TOFU_STACKS); do         echo "==> Validating $$dir";         tofu -chdir=$$dir init -backend=false;         tofu -chdir=$$dir validate;         tflint --chdir=$$dir;     done
 	trivy config --exit-code 1 infra/tofu
 
 security:
