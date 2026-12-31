@@ -38,3 +38,13 @@ variable "cost_center" {
   type        = string
   default     = "sentinel-ops-r-and-d"
 }
+
+variable "github_owner_id" {
+  description = "Immutable numeric GitHub owner/organization ID (required for post-July-2026 OIDC sub claims)."
+  type        = string
+}
+
+variable "github_repo_id" {
+  description = "Immutable numeric GitHub repository ID (required for post-July-2026 OIDC sub claims)."
+  type        = string
+}

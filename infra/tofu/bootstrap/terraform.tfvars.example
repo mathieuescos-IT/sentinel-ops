@@ -1,5 +1,7 @@
 aws_region               = "eu-west-3"
 github_org               = "your-github-username"
+github_owner_id          = "12345678"
 github_repo              = "sentinel-ops"
+github_repo_id           = "987654321"
 budget_alert_email       = "billing-alerts@example.com"
 monthly_budget_limit_usd = "25"

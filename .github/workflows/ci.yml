@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write # Requis pour AWS OIDC
 
 jobs:
   api:
@@ -54,6 +53,9 @@ jobs:
   tofu-plan:
     name: OpenTofu Plan (AWS OIDC)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     needs: infra
     steps:
       - uses: actions/checkout@v4
