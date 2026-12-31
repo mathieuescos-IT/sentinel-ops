@@ -13,8 +13,8 @@ jobs:
     name: API (Biome, TypeScript, Vitest)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59
       - name: Install dependencies
         run: pnpm --dir services/api install --frozen-lockfile
       - name: Lint & format check
@@ -28,8 +28,8 @@ jobs:
     name: IaC (OpenTofu, TFLint, Trivy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59
       - name: OpenTofu format check
         run: tofu fmt -check -recursive infra/tofu
       - name: OpenTofu validate
@@ -40,7 +40,7 @@ jobs:
             tofu -chdir="$dir" validate
           done
       - name: Setup TFLint
-        uses: terraform-linters/setup-tflint@v4
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337
       - name: Run TFLint
         run: |
           tflint --chdir=infra/tofu/bootstrap
@@ -58,10 +58,10 @@ jobs:
       id-token: write
     needs: infra
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59
       - name: Configure AWS Credentials (OIDC Plan Role)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: eu-west-3
@@ -75,9 +75,9 @@ jobs:
     name: Secret Scan (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
