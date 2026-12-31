@@ -7,7 +7,7 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
-# 1. Read-only + state-lock role for Pull Requests (tofu plan)
+# 1. Read-only role for Pull Requests (tofu plan)
 data "aws_iam_policy_document" "gha_plan_trust" {
   statement {
     effect  = "Allow"
@@ -53,26 +53,14 @@ data "aws_iam_policy_document" "gha_plan_state" {
     sid       = "ReadStateObjects"
     effect    = "Allow"
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.tfstate.arn}/*"]
-  }
-
-  statement {
-    sid       = "ManageNativeLockfilesOnly"
-    effect    = "Allow"
-    actions   = ["s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.tfstate.arn}/*.tflock"]
+    resources = ["${aws_s3_bucket.tfstate.arn}/envs/dev/*"]
   }
 }
 
 resource "aws_iam_role_policy" "gha_plan_state" {
-  name   = "tfstate-read-and-lock"
+  name   = "tfstate-dev-read"
   role   = aws_iam_role.gha_plan.id
   policy = data.aws_iam_policy_document.gha_plan_state.json
-}
-
-resource "aws_iam_role_policy_attachment" "gha_plan_readonly" {
-  role       = aws_iam_role.gha_plan.name
-  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
 # 2. Deploy role restricted strictly to the main branch (tofu apply)

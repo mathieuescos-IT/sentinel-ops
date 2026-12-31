@@ -9,7 +9,7 @@ output "github_oidc_provider_arn" {
 }
 
 output "gha_plan_role_arn" {
-  description = "IAM role ARN assumed by GitHub Actions on Pull Requests (read-only + lockfile)."
+  description = "IAM role ARN assumed by GitHub Actions on Pull Requests (read-only)."
   value       = aws_iam_role.gha_plan.arn
 }
 

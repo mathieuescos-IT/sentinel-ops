@@ -69,7 +69,7 @@ jobs:
       - name: Run OpenTofu Plan (Dev)
         run: |
           tofu -chdir=infra/tofu/envs/dev init -backend-config="bucket=${{ vars.TFSTATE_BUCKET }}"
-          tofu -chdir=infra/tofu/envs/dev plan
+          tofu -chdir=infra/tofu/envs/dev plan -lock=false
 
   secrets:
     name: Secret Scan (Gitleaks)
