@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (Biome, TypeScript, Vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: Install dependencies
+        run: pnpm --dir services/api install --frozen-lockfile
+      - name: Lint & format check
+        run: pnpm --dir services/api run lint
+      - name: Typecheck
+        run: pnpm --dir services/api run typecheck
+      - name: Unit tests
+        run: pnpm --dir services/api run test
+
+  infra:
+    name: IaC (OpenTofu, TFLint, Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: OpenTofu format check
+        run: tofu fmt -check -recursive infra/tofu
+      - name: OpenTofu validate
+        run: |
+          tofu -chdir=infra/tofu/envs/dev init -backend=false
+          tofu -chdir=infra/tofu/envs/dev validate
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+      - name: Run TFLint
+        run: tflint --chdir=infra/tofu/envs/dev
+      - name: Trivy IaC scan
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/work:ro" \
+            aquasec/trivy:0.77.0 config --exit-code 1 /work/infra/tofu
+
+  secrets:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
